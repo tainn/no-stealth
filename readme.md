@@ -1,6 +1,6 @@
 # no-stealth
 
-Plugin to prevent `stealth` in a 1v1
+Plugin to prevent `stealth` in a one-on-one
 
 - force-drop `stealth` upon pickup if the player count is less than or equal `2`, not counting observers
 - tell the player which flag is not allowed in a duel
