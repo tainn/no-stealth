@@ -1,4 +1,4 @@
-# no-stealth-in-a-duel
+# no-stealth
 
 Plugin to prevent `stealth` in a 1v1
 
@@ -6,9 +6,9 @@ Plugin to prevent `stealth` in a 1v1
 - default to tracking `stealth`, but can be given an explicit array of flags to track
 
 ```sh
--loadplugin NoStealthInADuel.so
+-loadplugin NoStealth.so
 ```
 
 ```sh
--loadplugin NoStealthInADuel.so,ST:WG:L
+-loadplugin NoStealth.so,ST:WG:L
 ```

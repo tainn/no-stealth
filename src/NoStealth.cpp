@@ -1,7 +1,7 @@
 #include "bzfsAPI.h"
 
 namespace {
-  class NoStealthInADuel : public bz_Plugin {
+  class NoStealth : public bz_Plugin {
   public:
     const char *Name() override;
 
@@ -16,13 +16,13 @@ namespace {
   };
 }
 
-BZ_PLUGIN(NoStealthInADuel)
+BZ_PLUGIN(NoStealth)
 
-const char *NoStealthInADuel::Name() {
-  return "NoStealthInADuel 0.2.2";
+const char *NoStealth::Name() {
+  return "NoStealth 0.2.2";
 }
 
-void NoStealthInADuel::Init(const char *config) {
+void NoStealth::Init(const char *config) {
   Register(bz_eFlagGrabbedEvent);
 
   if (!config || strlen(config) == 0) {
@@ -44,11 +44,11 @@ void NoStealthInADuel::Init(const char *config) {
   bz_deleteStringList(list);
 }
 
-void NoStealthInADuel::Cleanup() {
+void NoStealth::Cleanup() {
   Flush();
 }
 
-void NoStealthInADuel::Event(bz_EventData *eventData) {
+void NoStealth::Event(bz_EventData *eventData) {
   if (eventData->eventType != bz_eFlagGrabbedEvent) {
     return;
   }
