@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.3)
-project(NoStealth VERSION 0.2.4 LANGUAGES CXX)
+project(NoStealth VERSION 0.2.5 LANGUAGES CXX)
 option(SANITIZE "Run the tests with sanitizers and measure their coverage" OFF)
 
 find_path(BZFS_INCLUDE_DIR bzfsAPI.h PATH_SUFFIXES bzflag REQUIRED)
