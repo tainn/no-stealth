@@ -1,0 +1,16 @@
+name: "no-stealth"
+
+services:
+  toolchain:
+    build:
+      context: "."
+      dockerfile: "Containerfile"
+      args:
+        - "HOST_UID"
+      labels:
+        - "project=no-stealth"
+    image: "no-stealth-toolchain:dev"
+    init: true
+    network_mode: "none"
+    volumes:
+      - ".:/work"

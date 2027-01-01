@@ -1,7 +1,15 @@
-#include "bzfsAPI.h"
+#include <algorithm>
+#include <bzfsAPI.h>
+#include <cstddef>
+#include <ranges>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace {
-  class NoStealth : public bz_Plugin {
+  constexpr int DUEL_PLAYERS = 2;
+
+  class NoStealth final : public bz_Plugin {
   public:
     const char *Name() override;
 
@@ -14,34 +22,35 @@ namespace {
   private:
     std::vector<std::string> bannedFlags;
   };
+
+  std::string_view trim(const std::string_view text) {
+    const std::size_t start = std::min(text.find_first_not_of(' '), text.size());
+    return text.substr(start, text.find_last_not_of(' ') + 1 - start);
+  }
+
+  bool isDuel() {
+    return bz_getPlayerCount() - bz_getTeamCount(eObservers) <= DUEL_PLAYERS;
+  }
 }
 
 BZ_PLUGIN(NoStealth)
 
 const char *NoStealth::Name() {
-  return "NoStealth 0.2.2";
+  return PLUGIN_NAME;
 }
 
 void NoStealth::Init(const char *config) {
-  Register(bz_eFlagGrabbedEvent);
-
-  if (!config || strlen(config) == 0) {
-    bannedFlags.emplace_back("ST");
-    return;
-  }
-
-  bz_APIStringList *list = bz_newStringList();
-  list->tokenize(config, ":");
-
-  for (unsigned int i = 0; i < list->size(); i++) {
-    const char *trimmedFlag = bz_trim(list->get(i).c_str());
-
-    if (trimmedFlag && strlen(trimmedFlag) > 0) {
-      bannedFlags.emplace_back(trimmedFlag);
+  for (const auto part : std::string_view{config} | std::views::split(':')) {
+    if (const std::string_view flag = trim(std::string_view{part}); !flag.empty()) {
+      bannedFlags.emplace_back(flag);
     }
   }
 
-  bz_deleteStringList(list);
+  if (bannedFlags.empty()) {
+    bannedFlags.emplace_back("ST");
+  }
+
+  Register(bz_eFlagGrabbedEvent);
 }
 
 void NoStealth::Cleanup() {
@@ -49,30 +58,20 @@ void NoStealth::Cleanup() {
 }
 
 void NoStealth::Event(bz_EventData *eventData) {
-  if (eventData->eventType != bz_eFlagGrabbedEvent) {
+  const auto *grab = dynamic_cast<const bz_FlagGrabbedEventData_V1 *>(eventData);
+
+  if (grab == nullptr || !isDuel()) {
     return;
   }
 
-  const auto *data = dynamic_cast<bz_FlagGrabbedEventData_V1 *>(eventData);
+  const std::string flag = grab->flagType;
 
-  bool isBanned = false;
-
-  for (const auto &flag: bannedFlags) {
-    if (flag == data->flagType) {
-      isBanned = true;
-      break;
-    }
-  }
-
-  if (!isBanned) {
+  if (!std::ranges::contains(bannedFlags, flag)) {
     return;
   }
 
-  if (bz_getPlayerCount() > 2) {
-    return;
-  }
+  bz_removePlayerFlag(grab->playerID);
 
-  bz_removePlayerFlag(data->playerID);
-  const bz_ApiString flagNameObj = bz_getFlagName(data->flagID);
-  bz_sendTextMessagef(BZ_SERVER, data->playerID, "No %s in a duel!", flagNameObj.c_str());
+  const std::string message = "No " + flag + " in a duel!";
+  bz_sendTextMessage(BZ_SERVER, grab->playerID, message.c_str());
 }
